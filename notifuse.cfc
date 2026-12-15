@@ -259,6 +259,48 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
 		return apiCall( 'POST', '/lists.subscribe', {}, params, {} );
 	}
 
+	// Lists
+
+	// /lists.get
+	public struct function listsGet( required string workspace_id, required string id ) {
+		var params = {};
+		params[ 'workspace_id' ] = arguments.workspace_id;
+		params[ 'id' ] = arguments.id;
+		return apiCall( 'GET', '/lists.get', params, {}, {} );
+	}
+
+	// /lists.create - the client chooses the id (alphanumeric, max. 32 chars; stays taken even after deletion)
+	public struct function listsCreate( required string workspace_id, required string id, required string name, boolean is_double_optin = false, boolean is_public = false, string description = '' ) {
+		var params = {};
+		params[ 'workspace_id' ] = arguments.workspace_id;
+		params[ 'id' ] = arguments.id;
+		params[ 'name' ] = left( trim( arguments.name ), 255 );
+		params[ 'is_double_optin' ] = arguments.is_double_optin;
+		params[ 'is_public' ] = arguments.is_public;
+		if ( len( arguments.description ) ) {
+			params[ 'description' ] = arguments.description;
+		}
+		return apiCall( 'POST', '/lists.create', {}, params, {} );
+	}
+
+	// /lists.update - replaces ALL settings of the list: send every field you keep (use listsGet first).
+	// is_double_optin and is_public are mandatory; an absent description is cleared.
+	public struct function listsUpdate( required string workspace_id, required string id, required string name, required boolean is_double_optin, required boolean is_public, string description = '', struct double_optin_template ) {
+		var params = {};
+		params[ 'workspace_id' ] = arguments.workspace_id;
+		params[ 'id' ] = arguments.id;
+		params[ 'name' ] = left( trim( arguments.name ), 255 );
+		params[ 'is_double_optin' ] = arguments.is_double_optin;
+		params[ 'is_public' ] = arguments.is_public;
+		if ( len( arguments.description ) ) {
+			params[ 'description' ] = arguments.description;
+		}
+		if ( !isNull( arguments.double_optin_template ) && !arguments.double_optin_template.isEmpty() ) {
+			params[ 'double_optin_template' ] = arguments.double_optin_template;
+		}
+		return apiCall( 'POST', '/lists.update', {}, params, {} );
+	}
+
 	// Custom Events
 
 	// /customEvents.import	
