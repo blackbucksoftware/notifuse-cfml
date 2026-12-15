@@ -115,6 +115,9 @@ The `baseUrl` parameter is the URL of your Notifuse instance.
 | [Lists](https://docs.notifuse.com/api-reference/update-contact-list-subscription-status)       | contactLists.updateStatus              |   |
 |               | subscribe                 |   |
 |               | lists.subscribe           |   |
+|               | lists.get                 |   |
+|               | lists.create              |   |
+|               | lists.update              |   |
 | [Broadcasts](https://docs.notifuse.com/api-reference/list-broadcasts)   | broadcasts.list             |   |
 |               | broadcasts.get            |   |
 |               | broadcasts.create         |   |
