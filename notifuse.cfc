@@ -241,6 +241,15 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
 		return apiCall( 'POST', '/contactLists.updateStatus', {}, params, {} );
 	}
 
+	// contactLists.removeContact - takes the contact off the list WITHOUT unsubscribing; the membership keeps its status
+	public struct function contactListsRemoveContact( required string workspace_id, required string list_id, required string email ) {
+		var params = {};
+		params[ 'workspace_id' ] = arguments.workspace_id;
+		params[ 'list_id' ] = arguments.list_id;
+		params[ 'email' ] = arguments.email;
+		return apiCall( 'POST', '/contactLists.removeContact', {}, params, {} );
+	}
+
 	// subscribe
 	public struct function subscribe( required string workspace_id, required struct contact, required string list_ids) {
 		var params = {};

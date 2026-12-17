@@ -113,6 +113,7 @@ The `baseUrl` parameter is the URL of your Notifuse instance.
 |               | contacts.import           |   |
 |               | contacts.delete           |   |
 | [Lists](https://docs.notifuse.com/api-reference/update-contact-list-subscription-status)       | contactLists.updateStatus              |   |
+|               | contactLists.removeContact |   |
 |               | subscribe                 |   |
 |               | lists.subscribe           |   |
 |               | lists.get                 |   |
