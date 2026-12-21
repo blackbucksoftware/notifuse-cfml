@@ -8,31 +8,9 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
 		numeric httpTimeout = 50,
 		boolean includeRaw = false ) {
 
+		// Credentials come only from the arguments: an app that serves several Notifuse
+		// installations must never fall back to one taken from the environment.
 		structAppend( variables, arguments );
-
-		//map sensitive args to env variables or java system props
-		var secrets = {
-			'apiKey': 'SENDGRID_API_KEY',
-			};
-		var system = createObject( 'java', 'java.lang.System' );
-
-		for ( var key in secrets ) {
-			//arguments are top priority
-			if ( variables[ key ].len() ) continue;
-
-			//check environment variables
-			var envValue = system.getenv( secrets[ key ] );
-			if ( !isNull( envValue ) && envValue.len() ) {
-				variables[ key ] = envValue;
-				continue;
-			}
-
-			//check java system properties
-			var propValue = system.getProperty( secrets[ key ] );
-			if ( !isNull( propValue ) && propValue.len() ) {
-				variables[ key ] = propValue;
-			}
-		}
 
 		variables.utcBaseDate = dateAdd( "l", createDate( 1970,1,1 ).getTime() * -1, createDate( 1970,1,1 ) );
 
@@ -269,6 +247,17 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
 	}
 
 	// Lists
+
+	// /lists.list - every list of the workspace at once (the API has no pagination);
+	// with_counts adds each list's active_count
+	public struct function listsList( required string workspace_id, boolean with_counts = false ) {
+		var params = {};
+		params[ 'workspace_id' ] = arguments.workspace_id;
+		if ( arguments.with_counts ) {
+			params[ 'with_counts' ] = 'true';
+		}
+		return apiCall( 'GET', '/lists.list', params, {}, {} );
+	}
 
 	// /lists.get
 	public struct function listsGet( required string workspace_id, required string id ) {

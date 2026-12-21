@@ -62,7 +62,7 @@ box update
 The [notifuse.cfc](notifuse.cfc) component follows a consistent pattern for all API interactions:
 
 1. **Initialization** ([notifuse.cfc:5-40](notifuse.cfc#L5-L40)):
-   - API key can be provided via constructor argument, environment variable `SENDGRID_API_KEY`, or Java system property
+   - API key and base URL come only from the constructor arguments, never from the environment
    - Base URL defaults to `https://demo.notifuse.com`
    - HTTP timeout configurable (default: 50 seconds)
 
