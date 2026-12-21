@@ -95,6 +95,8 @@ There are two required config parameters: your Notifuse `apiKey` and `baseUrl`.
 The `apiKey` parameter is your Notifuse API key, which can be generated in the Notifuse admin interface under Settings > Team > Create API Key.
 The `baseUrl` parameter is the URL of your Notifuse instance. 
 
+Both are taken only from the arguments, never from environment variables, so one app can hold a client per Notifuse installation.
+
 
 
 ## Methods Available
@@ -116,6 +118,7 @@ The `baseUrl` parameter is the URL of your Notifuse instance.
 |               | contactLists.removeContact |   |
 |               | subscribe                 |   |
 |               | lists.subscribe           |   |
+|               | lists.list                |   |
 |               | lists.get                 |   |
 |               | lists.create              |   |
 |               | lists.update              |   |

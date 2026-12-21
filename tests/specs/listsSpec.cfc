@@ -121,6 +121,43 @@ component extends="testbox.system.BaseSpec" {
                 expect( httpRequest.body.list_id ).toBe( 'list_ghi' );
                 expect( httpRequest.body.email ).toBe( 'invalid@example.com' );
             });
+
+            it( 'can list the lists of a workspace', function() {
+                var res = notifuse.listsList( workspace_id = 'my_ws' );
+
+                var mockCallLog = notifuse.$callLog().makeHttpRequest;
+                expect( mockCallLog ).toHaveLength( 1 );
+
+                var httpRequest = mockCallLog[ 1 ];
+                expect( httpRequest.httpMethod ).toBe( 'GET' );
+                expect( httpRequest.path ).toInclude( '/lists.list' );
+                expect( httpRequest.queryParams.workspace_id ).toBe( 'my_ws' );
+                expect( httpRequest.queryParams ).notToHaveKey( 'with_counts' );
+            });
+
+            it( 'can ask for the active counts when listing lists', function() {
+                var res = notifuse.listsList( workspace_id = 'my_ws', with_counts = true );
+
+                var httpRequest = notifuse.$callLog().makeHttpRequest[ 1 ];
+                expect( httpRequest.queryParams.with_counts ).toBe( 'true' );
+            });
+        } );
+
+        describe( 'API key...', function() {
+
+            it( 'is never taken from the environment', function() {
+                var system = createObject( 'java', 'java.lang.System' );
+                system.setProperty( 'SENDGRID_API_KEY', 'leaked_key' );
+                try {
+                    var keyless = prepareMock( new notifuse( '', 'https://demo.notifuse.com/' ) );
+                    keyless.$( 'makeHttpRequest', { responseHeader: {}, statuscode: '200 OK', filecontent: '{}' } );
+                    keyless.listsList( workspace_id = 'my_ws' );
+                    var httpRequest = keyless.$callLog().makeHttpRequest[ 1 ];
+                    expect( httpRequest.headers.Authorization ).toBe( 'Bearer ' );
+                } finally {
+                    system.clearProperty( 'SENDGRID_API_KEY' );
+                }
+            });
         } );
 
 
