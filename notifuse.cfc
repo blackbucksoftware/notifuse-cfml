@@ -488,9 +488,7 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
   ) {
     var result = '';
 
-    var fullPath = path & ( !queryParams.isEmpty()
-      ? ( '?' & parseQueryParams( queryParams, false ) )
-      : '' );
+    var fullPath = buildUrl( path, queryParams );
 
     var requestHeaders = parseHeaders( headers );
     var requestBody = parseBody( body );
@@ -506,6 +504,16 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
 
     }
     return result;
+  }
+
+  /**
+  * @hint the full request URL: the path plus its URL-encoded query string. Values must be encoded: a contacts.list
+  *       cursor is base64 and can hold '+', which would otherwise arrive as a space.
+  */
+  private string function buildUrl( required string path, struct queryParams = { } ) {
+    return path & ( !queryParams.isEmpty()
+      ? ( '?' & parseQueryParams( queryParams ) )
+      : '' );
   }
 
   /**
@@ -539,9 +547,10 @@ component displayname="notifuse.cfc" output="false" accessors="true" {
             ? encodeUrl( queryParams[ queryParamKey ] )
             : queryParams[ queryParamKey ];
         } else {
-          var encodedValue = encodeQueryParams && ArrayLen( queryParams[ queryParamKey ] )
-            ?  encodeUrl( serializeJSON( queryParams[ queryParamKey ] ) )
-            : queryParams[ queryParamKey ].toList();
+          // An array goes as a comma-separated list, each item encoded.
+          var encodedValue = queryParams[ queryParamKey ]
+            .map( ( item ) => encodeQueryParams ? encodeUrl( item ) : item )
+            .toList();
           }
         return queryString.listAppend( encodedKey & ( includeEmptyValues || len( encodedValue ) ? ( '=' & encodedValue ) : '' ), '&' );
       }, ''
